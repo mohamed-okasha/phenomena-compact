@@ -73,6 +73,8 @@ EXAMPLES = [
          path=None, actions=["unlit", "slow", "beyond"]),
     dict(name=("بندول", "Pendulum"), about=("مولَّد: حركة دورية", "generated: periodic motion"),
          path=None, make="pendulum", actions=["foresee", "slow", "beyond"], facts=dict(seen=105)),
+    dict(name=("بندول حقيقي", "Real pendulum"), about=("لقطة حقيقية: كرة بندول أمام خلفية سوداء", "real footage: a pendulum bob against a black background"),
+         path=os.path.join("samples", "pendulum_real.mp4"), actions=["foresee", "slow", "beyond"], facts=dict(seen=90)),
     dict(name=("كرة تسقط وترتد", "Ball falling and bouncing"), about=("مولَّد: جاذبية وارتداد عن الأرض", "generated: gravity and bouncing off the floor"),
          path=None, make="bounce", actions=["foresee", "gravity", "beyond", "slow"], facts=dict(seen=80)),
     dict(name=("مربع يدور ويكبر", "Square that turns and grows"), about=("مولَّد: دوران وتكبير", "generated: turning and growing"),

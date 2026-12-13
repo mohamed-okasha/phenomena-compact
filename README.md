@@ -31,7 +31,7 @@ Machines are full of parts that follow known laws: rotation, oscillation, back-a
 
 - Generated pendulum: after seeing 105 frames, the forecast of the next 45 reaches **39.2 dB** against 27.2 dB for holding the last frame. The period was found as 60.0 frames (truth: 60).
 - Generated falling and bouncing ball: after 80 frames it forecast the next 70, including **two bounces it never saw**, at frames 94.0 and 138.7 (the true ones): 39.5 dB, against 31.4 dB without the bounce law.
-- A filmed pendulum is in the `real-pendulum` branch: one periodic equation for the whole clip, a period of 1.42 s.
+- Filmed pendulum (the Real pendulum example): one periodic equation for the whole clip, a period of 35.5 frames, that is 1.42 s; the film itself says a swing takes a little more than 1.4 s.
 - Not yet tried on factory footage. On real billiards the bounce law gave no gain (24.0 dB against 24.1 dB), because a bounce is forecast only off a surface something was seen to bounce off.
 
 ### 3. Measuring from video
@@ -118,6 +118,7 @@ The results go to `out/<clip name>/`:
 |---|---|---|---|
 | Ball and shadow | Remove the shadow, slow motion, go on after the end | generated | `make_video.py` |
 | Pendulum | See a part and forecast the rest, slow motion, go on after the end | generated | `make_cases.py pendulum` |
+| Real pendulum | See a part and forecast the rest, slow motion, go on after the end | `samples/pendulum_real.mp4` | Wikimedia Commons, "Schwingung (Definition)", Mathe-AC Lernwerkstatt Aachen, CC BY 4.0 (10 s, cropped to the band the bob swings in) |
 | Ball falling and bouncing | Forecast the rest, scale from gravity, go on after the end, slow motion | generated | `make_cases.py bounce` |
 | Square that turns and grows | Slow motion, go on after the end | generated | `make_cases.py spin` |
 | Ball hitting a ball | Slow motion | generated | `make_cases.py collide` |

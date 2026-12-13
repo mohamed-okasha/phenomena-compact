@@ -28,6 +28,7 @@ SEED_EVERY = 5    # frames between two searches for newly moving areas
 MIN_FRAMES = 6    # an area followed for fewer frames than this is dropped
 MIN_TRAVEL = 8.0  # px; an "object" that moves less than this in total is dropped
 FIT_TOL = 1.5     # px; an equation further off than this (rms) is split in time
+SWING_TOL = 0.02  # a periodic equation may be off by this share of the width of its swing
 REST = 1.5        # px; staying this close to where it was counts as standing still
 OVERLAP = 0.3     # share of an area already explained by another object: not a new object
 TURN_STEP = 1.5   # degrees between the angles tried when an area may be turning
@@ -334,8 +335,10 @@ def _split(ts, xs, ys):
     if max(x["rms"], y["rms"]) <= FIT_TOL or n < 2 * MIN_FRAMES:
         return [dict(t_start=int(ts[0]), t_end=int(ts[-1]), x=x, y=y)]
     swing = fit_periodic(ts, [xs, ys])
-    if swing and max(c["rms"] for c in swing) <= FIT_TOL:
-        return [dict(t_start=int(ts[0]), t_end=int(ts[-1]), x=swing[0], y=swing[1])]
+    if swing:  # a wide swing filmed for real is allowed a miss in proportion to its width
+        width = max((np.hypot(a, b) for c in swing for _, a, b in c["waves"]), default=0.0)
+        if max(c["rms"] for c in swing) <= max(FIT_TOL, SWING_TOL * width):
+            return [dict(t_start=int(ts[0]), t_end=int(ts[-1]), x=swing[0], y=swing[1])]
     k = _cut(ts, xs, ys, np.hypot(xs - eval_curve(x, ts), ys - eval_curve(y, ts)))
     return _split(ts[:k], xs[:k], ys[:k]) + _split(ts[k:], xs[k:], ys[k:])
 

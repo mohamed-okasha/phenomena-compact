@@ -50,7 +50,8 @@ HARMONICS = 3       # a periodic equation is a sine at the period plus this many
 MIN_PERIODS = 1.5   # the measurements must cover this many periods before they are called periodic
 MIN_PERIOD = 8.0    # frames
 MIN_WAVE = 0.4      # px; a multiple of the base sine weaker than this is left out
-
+SAME_FIT = 1.3      # a shorter period whose squared miss is within this factor of the best one is preferred
+DIPS = 8            # how many of the best periods tried are looked at closely
 
 
 def _waves(u, omega, orders):
@@ -78,15 +79,22 @@ def fit_periodic(t, series):
 
     periods = np.geomspace(MIN_PERIOD, span / MIN_PERIODS, 240)
     errors = [miss(2 * np.pi / p) for p in periods]
-    k = int(np.argmin(errors))
-    lo, hi = periods[max(k - 1, 0)], periods[min(k + 1, len(periods) - 1)]
-    for _ in range(40):  # narrow down between the two neighbours of the best period tried
-        a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3
-        if miss(2 * np.pi / a) < miss(2 * np.pi / b):
-            hi = b
-        else:
-            lo = a
-    omega = 2 * np.pi / ((lo + hi) / 2)
+    def narrow(i):  # the best period between the two neighbours of a period tried
+        lo, hi = periods[max(i - 1, 0)], periods[min(i + 1, len(periods) - 1)]
+        for _ in range(40):
+            a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+            if miss(2 * np.pi / a) < miss(2 * np.pi / b):
+                hi = b
+            else:
+                lo = a
+        return (lo + hi) / 2
+
+    # The shortest period that does about as well as the best: a swing also fits
+    # two and three times its own period, through the higher waves alone.
+    dips = [i for i in range(len(errors)) if errors[i] <= errors[max(i - 1, 0)] and errors[i] <= errors[min(i + 1, len(errors) - 1)]]
+    found = sorted(narrow(i) for i in sorted(dips, key=lambda i: errors[i])[:DIPS])
+    missed = [miss(2 * np.pi / p) for p in found]
+    omega = 2 * np.pi / next(p for p, e in zip(found, missed) if e <= SAME_FIT * min(missed) + 1e-9)
 
     out = []
     for y in series:
