@@ -173,3 +173,7 @@ On real footage the rebuilt frames reach 35.3 dB on billiards (23.4 dB holding t
 1. Find each object's exact shape in every frame with a segmentation model (such as SAM 2) instead of a growing rectangle. This is the weakest link today, and it would handle people and touching objects.
 2. Forecast a collision between two objects before it happens, and find the scene's edges without waiting for a bounce.
 3. Turn the brightness of the whole picture from a series of numbers into an equation when it follows a law (a slow fade, for example).
+
+## License
+
+The code is under the [MIT License](LICENSE). The clips in `samples/` keep their own licences, listed in the Examples table above.
